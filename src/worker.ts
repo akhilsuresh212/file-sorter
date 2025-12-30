@@ -2,55 +2,53 @@ import { parentPort, workerData } from 'worker_threads'; // Bun supports this or
 // Actually, for Bun, `declare var self: Worker` is the standard way for separate files.
 // However, since we are using TypeScript and potentially sharing code, let's use the Bun specific `Bun.file` and imports.
 
+import chalk from 'chalk';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { Config, SortOption, WorkerData, WorkerResult } from './types';
+import { Config, SortOption, WorkerData, WorkerResult, FileMove } from './types';
 
 // Depending on how we spawn the worker, we might get data via `message` event.
 declare var self: Worker;
 
 async function processFiles(data: WorkerData): Promise<WorkerResult> {
     const { files, config, targetDir, dryRun } = data;
-    const moves: Record<string, string[]> = {};
+    const moves: FileMove[] = [];
     const logs: string[] = [];
     const errors: string[] = [];
+
 
     for (const file of files) {
         const filePath = path.join(targetDir, file);
 
         // 1. Check Global Exclude
         if (await shouldExclude(filePath, config.global?.exclude)) {
-            if (!dryRun) {
-                logs.push(`Skipping global excluded file: ${file}`);
-            }
+            // In planning, we can log skips if verbose, or just ignore.
+            // keeping logs for consistent behavior with original dry-run
+            logs.push(chalk.dim(`Skipping global excluded file: ${file}`));
             continue;
         }
 
         // 2. Iterate Sort Options
         for (const option of config.sortOptions) {
             if (await shouldSort(filePath, option)) {
-                if (dryRun) {
-                    if (!moves[option.directory]) {
-                        moves[option.directory] = [];
-                    }
-                    moves[option.directory].push(file);
-                } else {
-                    const destDir = path.join(targetDir, option.directory);
-                    try {
-                        await fs.mkdir(destDir, { recursive: true });
-                        const destPath = path.join(destDir, file);
-                        await fs.rename(filePath, destPath);
-                        logs.push(`Moved ${file} to ${option.directory}`);
-                    } catch (err) {
-                        const msg = `Failed to move ${file}: ${(err as Error).message}`;
-                        console.error(msg); // Keep stderr for errors
-                        errors.push(msg);
-                    }
-                }
+                const destDir = path.join(targetDir, option.directory);
+                const destPath = path.join(destDir, file);
+
+                moves.push({
+                    from: filePath,
+                    to: destPath,
+                    originalName: file,
+                    status: 'pending'
+                });
+
+                // We don't verify destination existence or create mkdir here. 
+                // That happens in execution phase.
+
                 break; // File sorted
             }
         }
     }
+
 
     return { moves, logs, errors };
 }
