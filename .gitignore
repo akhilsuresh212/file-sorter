@@ -31,3 +31,9 @@ Thumbs.db
 # Testing
 coverage/
 test-env/
+
+# Transactions
+.file-sorter
+
+#build
+file-sorter
