@@ -162,3 +162,30 @@ func GetRecentTransaction(targetDir string) (*config.TransactionLog, error) {
 
 	return LoadTransaction(targetDir, id)
 }
+
+func ListAllTransactions(targetDir string) ([]*config.TransactionLog, error) {
+	_, trans, err := ensureDirs(targetDir)
+	if err != nil {
+		return nil, err
+	}
+
+	entries, err := os.ReadDir(trans)
+
+	if err != nil {
+		return nil, err
+	}
+
+	var txs []*config.TransactionLog
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".json") {
+			id := strings.TrimSuffix(e.Name(), ".json")
+			tx, err := LoadTransaction(targetDir, id)
+			if err != nil {
+				continue
+			}
+			txs = append(txs, tx)
+		}
+	}
+
+	return txs, nil
+}

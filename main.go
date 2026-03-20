@@ -3,9 +3,12 @@ package main
 import (
 	"file-sorter/internal/config"
 	"file-sorter/internal/sorter"
-	"flag"
 	"fmt"
 	"os"
+	"sort"
+	"strings"
+
+	flag "github.com/spf13/pflag"
 )
 
 // Console colors
@@ -28,6 +31,7 @@ type CLIOptions struct {
 	Init     bool
 	Undo     string
 	Help     bool
+	List     bool
 }
 
 func printHelp() {
@@ -38,17 +42,21 @@ func printHelp() {
 	fmt.Printf("%sUsage%s\n  file-sorter [options]\n\n", colorBold, colorReset)
 
 	fmt.Printf("%sOptions%s\n", colorBold, colorReset)
-	fmt.Printf("  %s-target <dir>%s     Target directory to sort %s(default: .)%s\n", colorYellow, colorReset, colorGray, colorReset)
-	fmt.Printf("  %s-config <file>%s    Path to custom configuration file\n", colorYellow, colorReset)
-	fmt.Printf("  %s-dry-run%s          Preview changes without moving files\n", colorYellow, colorReset)
-	fmt.Printf("  %s-override%s         Override default config with custom config\n", colorYellow, colorReset)
-	fmt.Printf("  %s-undo [id]%s            Undo last transaction or specific ID\n", colorYellow, colorReset)
-	fmt.Printf("  %s-init%s             Generate a default configuration [JSON] in current directory\n", colorYellow, colorReset)
-	fmt.Printf("  %s-help%s             Show this help message\n", colorYellow, colorReset)
+	fmt.Printf("  %s-t, --target <dir>%s     Target directory to sort %s(default: .)%s\n", colorYellow, colorReset, colorGray, colorReset)
+	fmt.Printf("  %s-c, --config <file>%s    Path to custom configuration file\n", colorYellow, colorReset)
+	fmt.Printf("  %s-d, --dry-run%s          Preview changes without moving files\n", colorYellow, colorReset)
+	fmt.Printf("  %s-o, --override%s         Override default config with custom config\n", colorYellow, colorReset)
+	fmt.Printf("  %s-u, --undo [id]%s        Undo last transaction or specific ID\n", colorYellow, colorReset)
+	fmt.Printf("  %s-l, --list%s             List all transactions\n", colorYellow, colorReset)
+	fmt.Printf("  %s-i, --init%s             Generate a default configuration [JSON] in current directory\n", colorYellow, colorReset)
+	fmt.Printf("  %s-h, --help%s             Show this help message\n", colorYellow, colorReset)
 
 	fmt.Printf("\n%sExamples%s\n", colorBold, colorReset)
 	fmt.Printf("  %sfile-sorter%s\n      Sort files in the current directory\n", colorGreen, colorReset)
 	fmt.Printf("  %sfile-sorter -t ~/Downloads%s\n      Sort files inside Downloads folder\n", colorGreen, colorReset)
+	fmt.Printf("  %sfile-sorter -u%s\n      Undo the last transaction\n", colorGreen, colorReset)
+	fmt.Printf("  %sfile-sorter -u <id>%s\n      Undo a specific transaction by ID\n", colorGreen, colorReset)
+	fmt.Printf("  %sfile-sorter --dry-run%s\n      Preview changes without moving files\n", colorGreen, colorReset)
 	fmt.Printf("  %sfile-sorter -i%s\n      Generate a default configuration in current directory\n", colorGreen, colorReset)
 }
 
@@ -56,13 +64,15 @@ func main() {
 
 	opts := CLIOptions{}
 
-	flag.StringVar(&opts.Target, "target", ".", "Target directory to sort")
-	flag.StringVar(&opts.Config, "config", "", "Path to custom configuration file")
-	flag.BoolVar(&opts.DryRun, "dry-run", false, "Preview changes without moving files")
-	flag.BoolVar(&opts.Override, "override", false, "Override default config with custom config")
-	flag.StringVar(&opts.Undo, "undo", "", "Undo last transaction or specific ID")
-	flag.BoolVar(&opts.Init, "init", false, "Generate a default configuration [JSON] in current directory")
-	flag.BoolVar(&opts.Help, "help", false, "Show this help message")
+	flag.StringVarP(&opts.Target, "target", "t", ".", "Target directory to sort")
+	flag.StringVarP(&opts.Config, "config", "c", "", "Path to custom configuration file")
+	flag.BoolVarP(&opts.DryRun, "dry-run", "d", false, "Preview changes without moving files")
+	flag.BoolVarP(&opts.Override, "override", "o", false, "Override default config with custom config")
+	flag.StringVarP(&opts.Undo, "undo", "u", "", "Undo last transaction or specific ID")
+	flag.Lookup("undo").NoOptDefVal = "true"
+	flag.BoolVarP(&opts.Init, "init", "i", false, "Generate a default configuration [JSON] in current directory")
+	flag.BoolVarP(&opts.Help, "help", "h", false, "Show this help message")
+	flag.BoolVarP(&opts.List, "list", "l", false, "List all transactions")
 
 	flag.Usage = func() {
 		printHelp()
@@ -82,6 +92,32 @@ func main() {
 
 	if opts.Help {
 		printHelp()
+		return
+	}
+
+	if opts.List {
+		txs, err := sorter.ListAllTransactions(opts.Target)
+		if err != nil {
+			fmt.Printf("%sError listing transactions: %v%s\n", colorRed, err, colorReset)
+			os.Exit(1)
+		}
+
+		if len(txs) == 0 {
+			fmt.Printf("%sNo transactions found in %s%s\n", colorYellow, opts.Target, colorReset)
+			return
+		}
+
+		// Sort by ID (chronological)
+		sort.Slice(txs, func(i, j int) bool {
+			return txs[i].ID < txs[j].ID
+		})
+
+		fmt.Printf("\n%s%-30s | %-25s | %-5s%s\n", colorBold, "TRANSACTION ID", "CREATED AT", "FILES", colorReset)
+		fmt.Printf("%s%s%s\n", colorGray, strings.Repeat("-", 70), colorReset)
+		for _, tx := range txs {
+			fmt.Printf("%-30s | %-25s | %-5d\n", tx.ID, tx.CreatedAt, len(tx.Moves))
+		}
+		fmt.Println()
 		return
 	}
 
