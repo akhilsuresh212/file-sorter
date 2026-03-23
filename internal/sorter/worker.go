@@ -72,7 +72,7 @@ func EvaluateFiles(targetDir string, files []string, cfg *config.Config) []confi
 		filePath := filepath.Join(targetDir, file)
 
 		// 1. Global Exclude
-		if ShouldExclude(filePath, cfg.Global.Exclude) {
+		if cfg.Global != nil && ShouldExclude(filePath, cfg.Global.Exclude) {
 			continue // Logically we can just skip
 		}
 

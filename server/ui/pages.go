@@ -1,193 +1,147 @@
 package ui
 
 import (
+	"fmt"
+
+	"file-sorter/internal/sorter"
+
 	g "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
 
-// IndexPage renders the main file sorter dashboard.
-func IndexPage() g.Node {
+// MoveInstruction represents the AI-proposed sorting
+type MoveInstruction struct {
+	OriginalName string
+	To           string
+	Size         int64
+}
+
+// IndexPageData holds the state for server-side rendering
+type IndexPageData struct {
+	TargetDir    string
+	CurrentFiles []sorter.FileInfo
+	Moves        []MoveInstruction
+}
+
+// IndexPage now accepts data to render server-side
+func IndexPage(data IndexPageData) g.Node {
 	return PageLayout(
 		"Notion-Style File Sorter",
 		"bg-background-light dark:bg-background-dark text-text-main h-screen flex flex-col overflow-hidden",
-		PageHeader("~/Downloads"),
-		// Main content area
+		PageHeader(data.TargetDir),
 		Main(
 			Class("flex-1 flex overflow-hidden"),
-			// Left pane: Current State
 			Section(
 				Class("flex-1 border-r border-border-light flex flex-col bg-background-light"),
 				Div(
 					Class("px-8 py-4 border-b border-border-light shrink-0 flex justify-between items-center bg-surface-light/50"),
 					H2(Class("text-sm font-semibold tracking-[-0.02em] text-text-main"), g.Text("Current State")),
-					Span(Class("text-xs text-text-muted"), g.Attr("id", "file-count")),
+					Span(Class("text-xs text-text-muted"), g.Text(fmt.Sprintf("%d files", len(data.CurrentFiles)))),
 				),
 				Div(
 					Class("flex-1 overflow-y-auto p-4 space-y-1"),
-					g.Attr("id", "raw-files-list"),
+					g.Group(g.Map(data.CurrentFiles, func(f sorter.FileInfo) g.Node {
+						return renderFileRow(f.Name, formatBytes(f.Size))
+					})),
 				),
 			),
-			// Right pane: Proposed Structure
 			Section(
 				Class("flex-1 flex flex-col bg-background-light"),
 				Div(
 					Class("px-8 py-4 border-b border-border-light shrink-0 flex justify-between items-center bg-surface-light/50"),
 					H2(Class("text-sm font-semibold tracking-[-0.02em] text-text-main"), g.Text("Proposed Structure")),
-					Span(Class("text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-sm"), g.Text("AI Generated")),
 				),
-				Div(
+
+				g.If(len(data.Moves) > 0, Div(
 					Class("flex-1 overflow-y-auto p-4 space-y-1"),
-					g.Attr("id", "proposed-tree"),
-				),
+					renderProposedTree(data),
+				)),
 			),
 		),
-		CommandBar(),
-		// Client-side JavaScript for fetching and rendering preview data
-		indexScript(),
+		CommandBar(data.TargetDir),
 	)
 }
 
-// indexScript returns the <script> block for the index page client-side logic.
-func indexScript() g.Node {
-	return Script(g.Raw(`
-	function formatBytes(bytes) {
-		if (bytes === 0) return '0 Bytes';
-		const k = 1024, sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-		const i = Math.floor(Math.log(bytes) / Math.log(k));
-		return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-	}
+// --- SSR Helper Components ---
 
-	function renderFolder(name, childrenHtml, isRoot) {
-		return '' +
-		'<div class="' + (isRoot ? 'mt-2' : '') + '">' +
-			'<div class="flex items-center gap-3 h-8 px-4 rounded-sm hover:bg-surface-light cursor-pointer group transition-colors">' +
-				'<span class="material-symbols-outlined text-[18px] text-accent-dark">folder</span>' +
-				'<span class="text-sm font-semibold text-text-main">' + name + '</span>' +
-			'</div>' +
-			'<div class="ml-9 relative">' +
-				'<div class="tree-line"></div>' +
-				childrenHtml +
-			'</div>' +
-		'</div>';
-	}
-
-	function renderFile(name, size) {
-		return '' +
-		'<div class="flex items-center justify-between h-8 px-4 rounded-sm hover:bg-surface-light cursor-pointer group transition-colors relative">' +
-			'<div class="tree-branch"></div>' +
-			'<div class="flex items-center gap-3">' +
-				'<span class="material-symbols-outlined text-[18px] text-text-muted group-hover:text-text-main transition-colors">description</span>' +
-				'<span class="text-sm text-text-main">' + name + '</span>' +
-			'</div>' +
-			'<span class="text-xs text-text-muted">' + (size || '') + '</span>' +
-		'</div>';
-	}
-
-	function renderNestedTree(node, isRoot) {
-		isRoot = isRoot === undefined ? true : isRoot;
-		var html = '';
-		for (var key in node) {
-			if (node[key] && typeof node[key].from === 'string') {
-				html += renderFile(key, formatBytes(node[key].size || 0));
-			} else {
-				var childrenHtml = renderNestedTree(node[key], false);
-				html += renderFolder(key, childrenHtml, isRoot);
-			}
-		}
-		return html;
-	}
-
-	window.addEventListener('DOMContentLoaded', async () => {
-		try {
-			const res = await fetch('/api/preview', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ target: '.' })
-			});
-			const data = await res.json();
-
-			const pathElem = document.getElementById('header-path');
-			if (pathElem) pathElem.textContent = data.targetDir;
-
-			const fileCount = document.getElementById('file-count');
-			if (fileCount && data.currentFiles) fileCount.textContent = data.currentFiles.length + ' files';
-
-			const rawList = document.getElementById('raw-files-list');
-			if (rawList) {
-				rawList.innerHTML = '';
-				(data.currentFiles || []).forEach(f => {
-					rawList.innerHTML +=
-						'<div class="flex items-center justify-between h-8 px-4 rounded-sm hover:bg-surface-light cursor-pointer group transition-colors">' +
-							'<div class="flex items-center gap-3">' +
-								'<span class="material-symbols-outlined text-[18px] text-text-muted group-hover:text-text-main transition-colors">description</span>' +
-								'<span class="text-sm text-text-main">' + f.name + '</span>' +
-							'</div>' +
-							'<span class="text-xs text-text-muted">' + formatBytes(f.size) + '</span>' +
-						'</div>';
-				});
-			}
-
-			const moves = data.moves || [];
-			const proposedTree = document.getElementById('proposed-tree');
-			if (proposedTree) {
-				const treeData = {};
-				moves.forEach(m => {
-					let relTo = m.to.replace(data.targetDir, '');
-					if (relTo.startsWith('/') || relTo.startsWith('\\')) relTo = relTo.substring(1);
-					relTo = relTo.replace(/\\\\/g, '/');
-
-					let fsize = 0;
-					const found = (data.currentFiles || []).find(cf => cf.name === m.originalName);
-					if (found) fsize = found.size;
-					m.size = fsize;
-
-					const parts = relTo.split('/');
-					let current = treeData;
-					for (let i = 0; i < parts.length - 1; i++) {
-						if (!current[parts[i]]) current[parts[i]] = {};
-						current = current[parts[i]];
-					}
-					current[parts[parts.length - 1]] = m;
-				});
-				proposedTree.innerHTML = renderNestedTree(treeData, true);
-			}
-
-			const cmdPreview = document.getElementById('command-preview');
-			if (cmdPreview) {
-				let bashStr = '<span class="text-primary font-medium">mkdir</span> ';
-				const dirs = new Set();
-				moves.forEach(m => {
-					let relTo = m.to.replace(data.targetDir, '');
-					if (relTo.startsWith('/') || relTo.startsWith('\\')) relTo = relTo.substring(1);
-					relTo = relTo.replace(/\\\\/g, '/');
-					let dir = relTo.substring(0, relTo.lastIndexOf('/'));
-					if (dir) dirs.add('"' + dir + '"');
-				});
-
-				if (dirs.size > 0) {
-					bashStr += Array.from(dirs).join(' ') + ' <span class="text-primary font-medium">&amp;&amp;</span> ';
-				} else {
-					bashStr = '';
-				}
-
-				let mvCmds = moves.map(m => {
-					let relTo = m.to.replace(data.targetDir, '');
-					if (relTo.startsWith('/') || relTo.startsWith('\\')) relTo = relTo.substring(1);
-					relTo = relTo.replace(/\\\\/g, '/');
-					return '<span class="text-primary font-medium">mv</span> "' + m.originalName + '" "' + relTo + '"';
-				});
-
-				bashStr += mvCmds.join(' <span class="text-primary font-medium">&amp;&amp;</span> ');
-				if (!moves.length) bashStr = "echo 'No moves required'";
-
-				cmdPreview.innerHTML = bashStr;
-			}
-		} catch (err) {
-			console.error("Failed fetching preview data", err);
-		}
-	});
-	`))
+func renderFileRow(name, size string) g.Node {
+	return Div(
+		Class("flex items-center justify-between h-8 px-4 rounded-sm hover:bg-surface-light cursor-pointer group transition-colors"),
+		Div(
+			Class("flex items-center gap-3"),
+			MaterialIcon("description", "text-[18px] text-text-muted group-hover:text-text-main transition-colors"),
+			Span(Class("text-sm text-text-main"), g.Text(name)),
+		),
+		Span(Class("text-xs text-text-muted"), g.Text(size)),
+	)
 }
+
+func renderProposedTree(data IndexPageData) g.Node {
+	if len(data.Moves) == 0 {
+		return Div(
+			Class("p-4"),
+			Span(Class("text-xs text-text-muted"), g.Text("No moves proposed")),
+		)
+	}
+
+	// Group moves by their destination folder
+	folderMap := make(map[string][]MoveInstruction)
+	var folders []string // To maintain a consistent render order
+	for _, m := range data.Moves {
+		if _, exists := folderMap[m.To]; !exists {
+			folders = append(folders, m.To)
+		}
+		folderMap[m.To] = append(folderMap[m.To], m)
+	}
+
+	return Div(
+		Class("flex-1 overflow-y-auto p-4 space-y-2"),
+		g.Group(g.Map(folders, func(folderPath string) g.Node {
+			movesInFolder := folderMap[folderPath]
+
+			return Div(
+				Class("space-y-1"),
+				// Folder Header
+				Div(
+					Class("flex items-center gap-3 h-8 px-4 rounded-sm bg-surface-light/30"),
+					MaterialIcon("folder", "text-[18px] text-accent-dark"),
+					Span(Class("text-sm font-semibold text-text-main"), g.Text(folderPath)),
+				),
+				// Nested Files
+				Div(
+					Class("ml-9 relative border-l border-border-light/50 pl-2 space-y-1"),
+					g.Group(g.Map(movesInFolder, func(m MoveInstruction) g.Node {
+						return Div(
+							Class("flex items-center justify-between h-8 px-4 rounded-sm hover:bg-surface-light group transition-colors"),
+							Div(
+								Class("flex items-center gap-3"),
+								MaterialIcon("description", "text-[18px] text-text-muted group-hover:text-text-main"),
+								Span(Class("text-sm text-text-main"), g.Text(m.OriginalName)),
+							),
+							Span(Class("text-xs text-text-muted font-mono"), g.Text(formatBytes(m.Size))),
+						)
+					})),
+				),
+			)
+		})),
+	)
+}
+
+func formatBytes(b int64) string {
+	const unit = 1024
+	if b < unit {
+		return fmt.Sprintf("%d B", b)
+	}
+	div, exp := int64(unit), 0
+	for n := b / unit; n >= unit; n /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %cB", float64(b)/float64(div), "KMGTPE"[exp])
+}
+
+// Keep existing SettingsPage, radioOption, aboutLink, ActiveProcessingPage,
+// CompletionPage, and completionScript functions exactly as they are...
 
 // SettingsPage renders the settings drawer page.
 func SettingsPage() g.Node {

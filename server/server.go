@@ -7,6 +7,8 @@ import (
 	"file-sorter/server/api"
 	"file-sorter/server/ui"
 
+	"file-sorter/internal/sorter"
+
 	g "maragu.dev/gomponents"
 )
 
@@ -21,8 +23,18 @@ func renderPage(page g.Node) http.HandlerFunc {
 }
 
 // Start launches the web UI server on the specified port.
-func Start(port int) error {
+func Start(port int, targetDir string) error {
 	mux := http.NewServeMux()
+
+	if targetDir == "" {
+		// current directory
+		targetDir = "."
+	}
+
+	fileInfo, err := sorter.GetFileInfo(targetDir)
+	if err != nil {
+		return err
+	}
 
 	// API routes
 	mux.HandleFunc("/api/sort", api.HandleSort)
@@ -32,7 +44,13 @@ func Start(port int) error {
 	mux.HandleFunc("/api/preview", api.HandlePreview)
 
 	// Page routes (server-rendered via gomponents)
-	mux.HandleFunc("/", renderPage(ui.IndexPage()))
+	mux.HandleFunc("/", renderPage(ui.IndexPage(
+		ui.IndexPageData{
+			TargetDir:    targetDir,
+			CurrentFiles: fileInfo,
+			Moves:        []ui.MoveInstruction{},
+		},
+	)))
 	mux.HandleFunc("/settings", renderPage(ui.SettingsPage()))
 	mux.HandleFunc("/processing", renderPage(ui.ActiveProcessingPage()))
 	mux.HandleFunc("/completion", renderPage(ui.CompletionPage()))

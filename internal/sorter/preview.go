@@ -19,6 +19,34 @@ type PreviewResponse struct {
 	Moves        []config.FileMove `json:"moves"`
 }
 
+func GetFileInfo(targetDir string) ([]FileInfo, error) {
+	if targetDir == "" {
+		cwd, _ := os.Getwd()
+		targetDir = cwd
+	}
+	targetDir, _ = filepath.Abs(targetDir)
+
+	entries, err := os.ReadDir(targetDir)
+	if err != nil {
+		return nil, err
+	}
+
+	var files []FileInfo
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			info, err := entry.Info()
+			if err == nil {
+				files = append(files, FileInfo{
+					Name: entry.Name(),
+					Size: info.Size(),
+				})
+			}
+		}
+	}
+
+	return files, nil
+}
+
 func GetPreview(cfg *config.Config, targetDir string) (*PreviewResponse, error) {
 	if targetDir == "" {
 		cwd, _ := os.Getwd()
@@ -48,7 +76,7 @@ func GetPreview(cfg *config.Config, targetDir string) (*PreviewResponse, error) 
 		name := entry.Name()
 		if !entry.IsDir() && !skipList[name] && !strings.HasPrefix(name, ".") {
 			filesToSort = append(filesToSort, name)
-			
+
 			info, err := entry.Info()
 			if err == nil {
 				currentFiles = append(currentFiles, FileInfo{

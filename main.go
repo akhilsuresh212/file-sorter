@@ -34,6 +34,7 @@ type CLIOptions struct {
 	Help     bool
 	List     bool
 	UI       bool
+	Media    bool
 }
 
 func printHelp() {
@@ -77,6 +78,7 @@ func main() {
 	flag.BoolVarP(&opts.Help, "help", "h", false, "Show this help message")
 	flag.BoolVarP(&opts.List, "list", "l", false, "List all transactions")
 	flag.BoolVarP(&opts.UI, "ui", "U", false, "Start the Web UI server")
+	flag.BoolVarP(&opts.Media, "media", "m", false, "Sort media files")
 
 	flag.Usage = func() {
 		printHelp()
@@ -84,8 +86,19 @@ func main() {
 
 	flag.Parse()
 
+	if opts.Media {
+
+		fmt.Println("Sorting Media files")
+
+		if err := sorter.SortMediaFiles(opts.Target, opts.DryRun); err != nil {
+			fmt.Printf("%sError sorting media files: %v%s\n", colorRed, err, colorReset)
+			os.Exit(1)
+		}
+		return
+	}
+
 	if opts.UI {
-		if err := server.Start(8080); err != nil {
+		if err := server.Start(8080, opts.Target); err != nil {
 			fmt.Printf("%sError starting server: %v%s\n", colorRed, err, colorReset)
 			os.Exit(1)
 		}

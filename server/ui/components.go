@@ -128,7 +128,7 @@ func TreeFile(name string, sizeStr string) g.Node {
 }
 
 // CommandBar renders the bottom terminal-style command preview bar.
-func CommandBar() g.Node {
+func CommandBar(targetDir string) g.Node {
 	return Footer(
 		Class("h-16 shrink-0 border-t border-border-light bg-surface-light flex items-center px-8"),
 		Div(
@@ -137,6 +137,7 @@ func CommandBar() g.Node {
 			Div(
 				g.Attr("id", "command-preview"),
 				Class("mono-text text-[13px] flex-1 truncate text-accent-dark"),
+				g.Text("file-sort -t "+targetDir),
 			),
 			Button(
 				Class("text-text-muted hover:text-text-main transition-colors p-1 rounded-sm hover:bg-border-light"),
