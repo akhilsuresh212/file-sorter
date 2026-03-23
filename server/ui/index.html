@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Notion-Style File Sorter</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#16439c",
+          "background-light": "#ffffff",
+          "background-dark": "#111621",
+          "surface-light": "#f9f9f8",
+          "border-light": "#eaeaea",
+          "text-main": "#222222",
+          "text-muted": "#8a8f98",
+          "accent-dark": "#111111"
+        },
+        fontFamily: {
+          "display": ["Inter", "sans-serif"],
+          "mono": ["JetBrains Mono", "monospace"]
+        },
+        borderRadius: {"DEFAULT": "0.125rem", "sm": "0.25rem", "md": "0.375rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+      },
+    },
+  }
+</script>
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #ffffff;
+    color: #222222;
+  }
+  .mono-text {
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tree-line {
+    position: absolute;
+    left: -12px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: #eaeaea;
+  }
+  .tree-branch {
+    position: absolute;
+    left: -12px;
+    top: 16px;
+    width: 12px;
+    height: 1px;
+    background-color: #eaeaea;
+  }
+  /* Toggle Switch Styles */
+  .toggle-checkbox:checked {
+    right: 0;
+    border-color: #111111;
+  }
+  .toggle-checkbox:checked + .toggle-label {
+    background-color: #111111;
+  }
+</style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-main h-screen flex flex-col overflow-hidden">
+<!-- Header -->
+<header class="flex items-center justify-between border-b border-border-light px-8 h-16 shrink-0">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 text-text-muted text-sm tracking-[-0.01em]">
+<span class="material-symbols-outlined text-[18px]">folder</span>
+<span id="header-path">~/Downloads/Q4_Reports</span>
+</div>
+<button class="flex items-center text-text-muted hover:text-text-main transition-colors p-1 rounded-sm hover:bg-surface-light" title="Change Directory">
+<span class="material-symbols-outlined text-[18px]">folder_open</span>
+</button>
+</div>
+<div class="flex items-center gap-6">
+<!-- Media Mode Toggle -->
+<a class="flex items-center gap-3 relative group hover:opacity-80 transition-opacity" href="index.html">
+<div class="flex items-center gap-2">
+<span class="text-xs font-medium text-text-muted select-none">Media Mode</span>
+<div class="relative inline-block w-8 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-2 border-border-light appearance-none cursor-pointer right-4 checked:right-0 transition-all duration-200" id="media-mode-toggle" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-border-light cursor-pointer transition-colors duration-200" for="media-mode-toggle"></label>
+</div>
+</div>
+</a>
+<a class="text-text-muted hover:text-text-main transition-colors p-2 rounded-sm hover:bg-surface-light flex items-center" href="settings.html">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</a>
+<a class="bg-accent-dark hover:bg-black text-white text-xs font-medium h-8 px-5 rounded-sm transition-colors flex items-center gap-2" href="active_processing.html">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+    Sort
+  </a>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 flex overflow-hidden">
+<!-- Left Pane: Before -->
+<section class="flex-1 border-r border-border-light flex flex-col bg-background-light">
+<div class="px-8 py-4 border-b border-border-light shrink-0 flex justify-between items-center bg-surface-light/50">
+<h2 class="text-sm font-semibold tracking-[-0.02em] text-text-main">Current State</h2>
+<span class="text-xs text-text-muted">142 files</span>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-1" id="raw-files-list">
+</div>
+</section>
+<!-- Right Pane: After -->
+<section class="flex-1 flex flex-col bg-background-light">
+<div class="px-8 py-4 border-b border-border-light shrink-0 flex justify-between items-center bg-surface-light/50">
+<h2 class="text-sm font-semibold tracking-[-0.02em] text-text-main">Proposed Structure</h2>
+<span class="text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-sm">AI Generated</span>
+</div>
+<div class="flex-1 overflow-y-auto p-4 space-y-1" id="proposed-tree">
+</div>
+</section>
+</main>
+<!-- Bottom Command Bar -->
+<footer class="h-16 shrink-0 border-t border-border-light bg-surface-light flex items-center px-8">
+<div class="flex items-center gap-3 text-text-muted w-full">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+<div id="command-preview" class="mono-text text-[13px] flex-1 truncate text-accent-dark">
+      </div>
+<button class="text-text-muted hover:text-text-main transition-colors p-1 rounded-sm hover:bg-border-light" title="Copy Command">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</footer>
+<script>
+  // Simple toggle logic for demo purposes
+  const settingsBtn = document.getElementById('media-settings-btn');
+  const popover = document.getElementById('media-popover');
+  const toggle = document.getElementById('media-mode-toggle');
+
+  if(settingsBtn && popover && toggle) {
+      settingsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popover.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!popover.contains(e.target) && e.target !== settingsBtn) {
+          popover.classList.add('hidden');
+        }
+      });
+
+      toggle.addEventListener('change', () => {
+        settingsBtn.parentElement.style.opacity = toggle.checked ? '1' : '0.3';
+        settingsBtn.disabled = !toggle.checked;
+        if (!toggle.checked) popover.classList.add('hidden');
+      });
+  }
+
+  function formatBytes(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024, sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  }
+
+  function renderFolder(name, childrenHtml, isRoot) {
+      return `
+      <div class="${isRoot ? 'mt-2' : ''}">
+          <div class="flex items-center gap-3 h-8 px-4 rounded-sm hover:bg-surface-light cursor-pointer group transition-colors">
+              <span class="material-symbols-outlined text-[18px] text-accent-dark">folder</span>
+              <span class="text-sm font-semibold text-text-main">${name}</span>
+          </div>
+          <div class="ml-9 relative">
+              <div class="tree-line"></div>
+              ${childrenHtml}
+          </div>
+      </div>
+      `;
+  }
+
+  function renderFile(name, size) {
+      return `
+      <div class="flex items-center justify-between h-8 px-4 rounded-sm hover:bg-surface-light cursor-pointer group transition-colors relative">
+          <div class="tree-branch"></div>
+          <div class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[18px] text-text-muted group-hover:text-text-main transition-colors">description</span>
+              <span class="text-sm text-text-main">${name}</span>
+          </div>
+          <span class="text-xs text-text-muted">${size || ''}</span>
+      </div>
+      `;
+  }
+
+  function renderNestedTree(node, isRoot=true) {
+      let html = '';
+      for (const key in node) {
+          if (node[key] && typeof node[key].from === 'string') {
+              html += renderFile(key, formatBytes(node[key].size||0));
+          } else {
+              const childrenHtml = renderNestedTree(node[key], false);
+              html += renderFolder(key, childrenHtml, isRoot);
+          }
+      }
+      return html;
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+      try {
+          const res = await fetch('/api/preview', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ target: '.' }) // using default target
+          });
+          const data = await res.json();
+          
+          const pathElem = document.getElementById('header-path');
+          if(pathElem) pathElem.textContent = data.targetDir;
+
+          const rawList = document.getElementById('raw-files-list');
+          if(rawList) {
+              rawList.innerHTML = '';
+              (data.currentFiles || []).forEach(f => {
+                  rawList.innerHTML += `
+                  <div class="flex items-center justify-between h-8 px-4 rounded-sm hover:bg-surface-light cursor-pointer group transition-colors">
+                      <div class="flex items-center gap-3">
+                          <span class="material-symbols-outlined text-[18px] text-text-muted group-hover:text-text-main transition-colors">description</span>
+                          <span class="text-sm text-text-main">${f.name}</span>
+                      </div>
+                      <span class="text-xs text-text-muted">${formatBytes(f.size)}</span>
+                  </div>`;
+              });
+          }
+
+          const moves = data.moves || [];
+          const proposedTree = document.getElementById('proposed-tree');
+          if(proposedTree) {
+              const treeData = {};
+              moves.forEach((m, idx) => {
+                  let relTo = m.to.replace(data.targetDir, '');
+                  if (relTo.startsWith('/') || relTo.startsWith('\\\\')) relTo = relTo.substring(1);
+                  relTo = relTo.replace(/\\\\/g, '/');
+                  
+                  // Approximate file size from currentFiles for display in tree
+                  let fsize = 0;
+                  const found = (data.currentFiles||[]).find(cf => cf.name === m.originalName);
+                  if(found) fsize = found.size;
+                  m.size = fsize;
+                  
+                  const parts = relTo.split('/');
+                  let current = treeData;
+                  for(let i=0; i<parts.length - 1; i++) {
+                      if(!current[parts[i]]) current[parts[i]] = {};
+                      current = current[parts[i]];
+                  }
+                  current[parts[parts.length-1]] = m;
+              });
+              proposedTree.innerHTML = renderNestedTree(treeData, true);
+          }
+
+          const cmdPreview = document.getElementById('command-preview');
+          if(cmdPreview) {
+              let bashStr = `<span class="text-primary font-medium">mkdir</span> `;
+              const dirs = new Set();
+              moves.forEach(m => {
+                  let relTo = m.to.replace(data.targetDir, '');
+                  if (relTo.startsWith('/') || relTo.startsWith('\\\\')) relTo = relTo.substring(1);
+                  relTo = relTo.replace(/\\\\/g, '/');
+                  let dir = relTo.substring(0, relTo.lastIndexOf('/'));
+                  if (dir) dirs.add(`"${dir}"`);
+              });
+              
+              if (dirs.size > 0) {
+                  bashStr += `${Array.from(dirs).join(' ')} <span class="text-primary font-medium">&amp;&amp;</span> `;
+              } else {
+                  bashStr = '';
+              }
+              
+              let mvCmds = moves.map(m => {
+                  let relTo = m.to.replace(data.targetDir, '');
+                  if (relTo.startsWith('/') || relTo.startsWith('\\\\')) relTo = relTo.substring(1);
+                  relTo = relTo.replace(/\\\\/g, '/');
+                  return `<span class="text-primary font-medium">mv</span> "${m.originalName}" "${relTo}"`;
+              });
+              
+              bashStr += mvCmds.join(' <span class="text-primary font-medium">&amp;&amp;</span> ');
+              if(!moves.length) bashStr = "echo 'No moves required'";
+              
+              cmdPreview.innerHTML = bashStr;
+          }
+      } catch (err) {
+          console.error("Failed fetching preview array", err);
+      }
+  });
+</script>
+</body></html>

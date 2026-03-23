@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Completion State - File Sorter</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#111111",
+                        "background-light": "#FFFFFF",
+                        "background-dark": "#111111",
+                        "surface": "#F9F9F8",
+                        "text": "#222222",
+                        "muted": "#8A8F98",
+                        "border": "#EAEAEA",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "sm": "0.25rem", "md": "0.375rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                    letterSpacing: {
+                        "tighter": "-0.02em",
+                        "tight": "-0.01em",
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: theme('colors.background-light');
+            color: theme('colors.text');
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-background-light">
+<!-- Global Click Wrapper -->
+<a aria-label="Click anywhere to return to workspace" class="fixed inset-0 flex flex-col items-center justify-center w-full h-full text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm" href="#">
+<div class="flex flex-col items-center max-w-md px-6">
+<!-- Success Icon -->
+<div class="mb-6 flex items-center justify-center w-12 h-12 rounded-full bg-surface border border-border">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-2xl" data-icon="check">check</span>
+</div>
+<!-- Completion Heading -->
+<h1 class="text-[24px] font-semibold tracking-tighter text-primary mb-2">
+                Directory sorted successfully.
+            </h1>
+<!-- Statistical Subtitle -->
+<p class="text-[14px] text-muted mb-8 tracking-tight">
+                Moved 142 files in 4.2s
+            </p>
+<!-- TTL Indicator -->
+<p aria-live="polite" class="text-[13px] text-muted tracking-tight animate-pulse">
+                Returning to workspace in 5...
+            </p>
+</div>
+</a>
+</body></html>

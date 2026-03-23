@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#16439c",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#111621",
+                        "text-main": "#222222",
+                        "text-muted": "#8A8F98",
+                        "border-main": "#EAEAEA",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "sm": "0.25rem",
+                        "md": "0.375rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f6f6f8; /* background-light */
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-main h-screen overflow-hidden flex font-display relative">
+<!-- Background Scrim -->
+<div aria-hidden="true" class="absolute inset-0 bg-black/20 z-10 cursor-pointer" role="button" tabindex="0"></div>
+<!-- Main Workspace Mockup Behind Drawer -->
+<div class="flex-1 p-8 opacity-50 pointer-events-none">
+<h1 class="text-2xl font-semibold mb-4 text-text-main">Main Workspace</h1>
+<div class="border border-border-main p-4 rounded-sm bg-white">
+<p class="text-text-muted text-sm">~/Downloads/Q4_Reports</p>
+</div>
+</div>
+<!-- Settings Drawer -->
+<aside class="w-[400px] h-full bg-white border-l border-border-main z-20 flex flex-col fixed right-0 top-0 shadow-none">
+<!-- Header -->
+<header class="px-6 py-4 border-b border-border-main flex items-center justify-between shrink-0">
+<h2 class="text-[20px] font-semibold tracking-[-0.02em] text-text-main">Settings</h2>
+<button aria-label="Close settings" class="text-text-muted hover:text-text-main transition-colors outline-none focus:ring-1 focus:ring-primary rounded-sm p-1 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</header>
+<!-- Content -->
+<div class="flex-1 overflow-y-auto p-6 space-y-8">
+<!-- API Key Section -->
+<section class="space-y-2">
+<label class="block text-sm font-medium text-text-main" for="api-key">OpenAI API Key</label>
+<div class="relative">
+<input class="w-full h-[36px] px-3 py-2 bg-white border border-border-main rounded-sm text-sm text-text-main placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-0 hover:border-text-muted transition-colors font-mono" id="api-key" placeholder="sk-..." type="password"/>
+</div>
+<p class="text-xs text-text-muted mt-1">Required for AI metadata fetching and intelligent sorting.</p>
+</section>
+<!-- Conflict Strategy Section -->
+<section class="space-y-3">
+<h3 class="text-sm font-medium text-text-main">File Conflict Behavior</h3>
+<div class="space-y-2" style="--radio-dot-svg: url('data:image/svg+xml,%3csvg viewBox=%270 0 16 16%27 fill=%27%2316439c%27 xmlns=%27http://www.w3.org/2000/svg%27%3e%3ccircle cx=%278%27 cy=%278%27 r=%273.5%27/%3e%3c/svg%3e');">
+<label class="flex items-center gap-3 p-3 border border-border-main rounded-sm cursor-pointer hover:bg-background-light transition-colors group">
+<input checked="" class="w-4 h-4 border border-text-muted bg-white text-primary focus:ring-0 focus:ring-offset-0 focus:outline-none checked:border-primary checked:bg-[image:--radio-dot-svg] bg-no-repeat bg-center appearance-none rounded-full cursor-pointer" name="conflict-strategy" type="radio" value="skip"/>
+<span class="text-sm text-text-main group-hover:text-text-main">Skip</span>
+</label>
+<label class="flex items-center gap-3 p-3 border border-border-main rounded-sm cursor-pointer hover:bg-background-light transition-colors group">
+<input class="w-4 h-4 border border-text-muted bg-white text-primary focus:ring-0 focus:ring-offset-0 focus:outline-none checked:border-primary checked:bg-[image:--radio-dot-svg] bg-no-repeat bg-center appearance-none rounded-full cursor-pointer" name="conflict-strategy" type="radio" value="overwrite"/>
+<span class="text-sm text-text-main group-hover:text-text-main">Overwrite</span>
+</label>
+<label class="flex items-center gap-3 p-3 border border-border-main rounded-sm cursor-pointer hover:bg-background-light transition-colors group">
+<input class="w-4 h-4 border border-text-muted bg-white text-primary focus:ring-0 focus:ring-offset-0 focus:outline-none checked:border-primary checked:bg-[image:--radio-dot-svg] bg-no-repeat bg-center appearance-none rounded-full cursor-pointer" name="conflict-strategy" type="radio" value="rename"/>
+<span class="text-sm text-text-main group-hover:text-text-main">Rename</span>
+</label>
+</div>
+</section>
+<!-- Profile Links Section -->
+<section class="pt-6 border-t border-border-main space-y-2">
+<h3 class="text-sm font-medium text-text-main mb-3">About</h3>
+<div class="flex flex-col gap-2">
+<a class="text-[13px] text-text-muted hover:text-text-main hover:underline transition-colors w-fit flex items-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-primary rounded-sm" href="#">
+<span class="material-symbols-outlined text-[16px]">public</span>
+                        Personal Portfolio
+                    </a>
+<a class="text-[13px] text-text-muted hover:text-text-main hover:underline transition-colors w-fit flex items-center gap-1.5 focus:outline-none focus:ring-1 focus:ring-primary rounded-sm" href="#">
+<span class="material-symbols-outlined text-[16px]">code</span>
+                        GitHub Repository
+                    </a>
+</div>
+</section>
+</div>
+<!-- Sticky Footer -->
+<div class="p-6 border-t border-border-main bg-white shrink-0">
+<button class="w-full h-[40px] bg-primary text-white text-sm font-medium rounded-sm hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                Save Changes
+            </button>
+</div>
+</aside>
+</body></html>

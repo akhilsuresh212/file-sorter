@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Media Sorter</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#111111",
+                        "background-light": "#FFFFFF",
+                        "background-dark": "#111111",
+                        "surface": "#F9F9F8",
+                        "text-main": "#222222",
+                        "muted": "#8A8F98",
+                        "border-color": "#EAEAEA",
+                        "error": "#E5484D"
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "sm": "0.25rem",
+                        "md": "0.375rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: #222222;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #EAEAEA;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8A8F98;
+        }
+        /* Toggle Switch Styles */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #111111;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #111111;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-main h-screen flex flex-col overflow-hidden">
+<!-- Disclaimer Banner -->
+<div class="w-full bg-surface border-b border-border-color p-4 flex items-center gap-3">
+<span class="material-symbols-outlined text-text-main" style="font-size: 20px;">info</span>
+<p class="text-[13px] text-text-main font-medium">Disclaimer: File names are sent to an AI agent for metadata fetching and sorting. The AI can make mistakes.</p>
+</div>
+<!-- Header / Breadcrumbs & Action -->
+<header class="w-full px-6 py-4 flex justify-between items-center border-b border-border-color shrink-0">
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 text-[14px] text-muted font-medium">
+<span class="material-symbols-outlined" style="font-size: 18px;">folder</span>
+<span>~/Downloads/Media</span>
+</div>
+<button class="flex items-center text-muted hover:text-text-main transition-colors p-1 rounded-sm hover:bg-surface" title="Change Directory">
+<span class="material-symbols-outlined text-[18px]">folder_open</span>
+</button>
+</div>
+<div class="flex items-center gap-6">
+<!-- Media Mode Toggle & Settings -->
+<div class="flex items-center gap-3 relative group">
+<div class="flex items-center gap-2">
+<span class="text-[12px] font-medium text-muted select-none">Media Mode</span>
+<div class="relative inline-block w-8 align-middle select-none transition duration-200 ease-in">
+<input checked="" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-2 border-border-color appearance-none cursor-pointer right-4 checked:right-0 transition-all duration-200" id="media-mode-toggle" name="toggle" type="checkbox"/>
+<label class="toggle-label block overflow-hidden h-4 rounded-full bg-border-color cursor-pointer transition-colors duration-200" for="media-mode-toggle"></label>
+</div>
+</div>
+<!-- Media Settings Gear -->
+<div class="relative">
+<button class="text-muted hover:text-text-main transition-colors p-1 rounded-sm hover:bg-surface flex" id="media-settings-btn">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+<!-- Popover Settings (Hidden by default, shown on click/hover) -->
+<div class="hidden absolute top-full right-0 mt-2 w-48 bg-white border border-border-color rounded-md z-50 p-3 space-y-2 group-hover:block" id="media-popover">
+<div class="text-[10px] font-bold text-muted uppercase tracking-wider mb-2">Include Extensions</div>
+<label class="flex items-center gap-2 text-[13px] cursor-pointer hover:bg-surface p-1 rounded transition-colors">
+<input checked="" class="rounded-sm border-border-color text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox"/>
+<span class="text-text-main">.mp4</span>
+</label>
+<label class="flex items-center gap-2 text-[13px] cursor-pointer hover:bg-surface p-1 rounded transition-colors">
+<input checked="" class="rounded-sm border-border-color text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox"/>
+<span class="text-text-main">.mkv</span>
+</label>
+<label class="flex items-center gap-2 text-[13px] cursor-pointer hover:bg-surface p-1 rounded transition-colors">
+<input checked="" class="rounded-sm border-border-color text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox"/>
+<span class="text-text-main">.avi</span>
+</label>
+<label class="flex items-center gap-2 text-[13px] cursor-pointer hover:bg-surface p-1 rounded transition-colors">
+<input checked="" class="rounded-sm border-border-color text-primary focus:ring-0 w-3.5 h-3.5" type="checkbox"/>
+<span class="text-text-main">.mov</span>
+</label>
+</div>
+</div>
+</div>
+<button class="bg-primary text-background-light px-4 py-2 rounded text-[13px] font-semibold hover:bg-opacity-90 transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined" style="font-size: 16px;">play_arrow</span>
+            Sort
+        </button>
+</div>
+</header>
+<!-- Main Content Area: Split Pane -->
+<main class="flex-1 flex overflow-hidden">
+<!-- Left Pane: Before -->
+<section class="w-1/2 border-r border-border-color flex flex-col h-full bg-background-light">
+<div class="p-4 border-b border-border-color bg-surface/50 shrink-0">
+<h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">Current State (Raw)</h2>
+</div>
+<div class="flex-1 overflow-y-auto p-2">
+<!-- File List -->
+<ul class="space-y-1">
+<li class="flex items-center gap-3 px-3 py-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">draft</span>
+<span class="text-[14px] text-text-main truncate">the.matrix.1999.1080p.x264.mkv</span>
+<span class="ml-auto text-[12px] text-muted">2.4 GB</span>
+</li>
+<li class="flex items-center gap-3 px-3 py-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">draft</span>
+<span class="text-[14px] text-text-main truncate">tbbt_s01e01_pilot.mp4</span>
+<span class="ml-auto text-[12px] text-muted">350 MB</span>
+</li>
+<li class="flex items-center gap-3 px-3 py-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">draft</span>
+<span class="text-[14px] text-text-main truncate">tbbt.s01e02.720p.mkv</span>
+<span class="ml-auto text-[12px] text-muted">400 MB</span>
+</li>
+<li class="flex items-center gap-3 px-3 py-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">draft</span>
+<span class="text-[14px] text-text-main truncate">Inception.2010.Bluray.mp4</span>
+<span class="ml-auto text-[12px] text-muted">3.1 GB</span>
+</li>
+<li class="flex items-center gap-3 px-3 py-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">draft</span>
+<span class="text-[14px] text-text-main truncate">breaking.bad.s05e14.ozymandias.mkv</span>
+<span class="ml-auto text-[12px] text-muted">1.2 GB</span>
+</li>
+</ul>
+</div>
+</section>
+<!-- Right Pane: After -->
+<section class="w-1/2 flex flex-col h-full bg-background-light">
+<div class="p-4 border-b border-border-color bg-surface/50 flex justify-between items-center shrink-0">
+<h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">Proposed Structure (AI)</h2>
+<span class="text-[12px] text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+                Metadata Fetched
+            </span>
+</div>
+<div class="flex-1 overflow-y-auto p-2">
+<!-- Tree View -->
+<div class="space-y-1">
+<!-- Movies Folder -->
+<div class="px-3 py-2 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-text-main" data-weight="fill" style="font-size: 18px;">folder</span>
+<span class="text-[14px] font-medium text-text-main">Movies</span>
+</div>
+<!-- Movie Items (Indented) -->
+<div class="pl-8 space-y-1 border-l border-border-color ml-[21px]">
+<div class="px-3 py-1.5 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-text-main" data-weight="fill" style="font-size: 18px;">folder</span>
+<span class="text-[14px] font-medium text-text-main">The Matrix (1999)</span>
+</div>
+<div class="pl-8 space-y-1 border-l border-border-color ml-[21px]">
+<div class="px-3 py-1.5 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">movie</span>
+<span class="text-[14px] text-text-main">The Matrix.mkv</span>
+</div>
+</div>
+<div class="px-3 py-1.5 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-text-main" data-weight="fill" style="font-size: 18px;">folder</span>
+<span class="text-[14px] font-medium text-text-main">Inception (2010)</span>
+</div>
+<div class="pl-8 space-y-1 border-l border-border-color ml-[21px]">
+<div class="px-3 py-1.5 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">movie</span>
+<span class="text-[14px] text-text-main">Inception.mp4</span>
+</div>
+</div>
+</div>
+<!-- TV Shows Folder -->
+<div class="px-3 py-2 mt-2 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-text-main" data-weight="fill" style="font-size: 18px;">folder</span>
+<span class="text-[14px] font-medium text-text-main">TV Shows</span>
+</div>
+<!-- TV Show Items (Indented) -->
+<div class="pl-8 space-y-1 border-l border-border-color ml-[21px]">
+<div class="px-3 py-1.5 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-text-main" data-weight="fill" style="font-size: 18px;">folder</span>
+<span class="text-[14px] font-medium text-text-main">The Big Bang Theory</span>
+</div>
+<div class="pl-8 space-y-1 border-l border-border-color ml-[21px]">
+<div class="px-3 py-1.5 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-text-main" data-weight="fill" style="font-size: 18px;">folder</span>
+<span class="text-[14px] font-medium text-text-main">Season 1</span>
+</div>
+<div class="pl-8 space-y-1 border-l border-border-color ml-[21px]">
+<div class="px-3 py-1 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">movie</span>
+<span class="text-[14px] text-text-main">S01E01 - Pilot.mp4</span>
+</div>
+<div class="px-3 py-1 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">movie</span>
+<span class="text-[14px] text-text-main">S01E02 - The Big Bran Hypothesis.mkv</span>
+</div>
+</div>
+</div>
+<div class="px-3 py-1.5 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-text-main" data-weight="fill" style="font-size: 18px;">folder</span>
+<span class="text-[14px] font-medium text-text-main">Breaking Bad</span>
+</div>
+<div class="pl-8 space-y-1 border-l border-border-color ml-[21px]">
+<div class="px-3 py-1.5 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-text-main" data-weight="fill" style="font-size: 18px;">folder</span>
+<span class="text-[14px] font-medium text-text-main">Season 5</span>
+</div>
+<div class="pl-8 space-y-1 border-l border-border-color ml-[21px]">
+<div class="px-3 py-1 flex items-center gap-2 hover:bg-surface rounded cursor-pointer group transition-colors">
+<span class="material-symbols-outlined text-muted group-hover:text-text-main transition-colors" style="font-size: 18px;">movie</span>
+<span class="text-[14px] text-text-main">S05E14 - Ozymandias.mkv</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Command Preview (Bottom Fixed Bar) -->
+<footer class="w-full bg-surface border-t border-border-color p-4 shrink-0">
+<div class="w-full h-[64px] bg-background-light border border-border-color rounded p-3 overflow-x-auto flex items-center">
+<code class="mono text-[13px] text-primary whitespace-nowrap">
+<span class="text-muted"># Previewing operations (5 files)</span><br/>
+            mkdir -p "Movies/The Matrix (1999)" &amp;&amp; mv "the.matrix.1999.1080p.x264.mkv" "Movies/The Matrix (1999)/The Matrix.mkv"
+        </code>
+</div>
+</footer>
+<script>
+    const mediaModeToggle = document.getElementById('media-mode-toggle');
+    const mediaSettingsBtn = document.getElementById('media-settings-btn');
+    
+    mediaModeToggle.addEventListener('change', () => {
+        if (mediaModeToggle.checked) {
+            mediaSettingsBtn.parentElement.style.opacity = '1';
+            mediaSettingsBtn.style.pointerEvents = 'auto';
+        } else {
+            mediaSettingsBtn.parentElement.style.opacity = '0.3';
+            mediaSettingsBtn.style.pointerEvents = 'none';
+        }
+    });
+</script>
+</body></html>

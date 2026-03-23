@@ -3,6 +3,7 @@ package main
 import (
 	"file-sorter/internal/config"
 	"file-sorter/internal/sorter"
+	"file-sorter/server"
 	"fmt"
 	"os"
 	"sort"
@@ -32,6 +33,7 @@ type CLIOptions struct {
 	Undo     string
 	Help     bool
 	List     bool
+	UI       bool
 }
 
 func printHelp() {
@@ -49,6 +51,7 @@ func printHelp() {
 	fmt.Printf("  %s-u, --undo [id]%s        Undo last transaction or specific ID\n", colorYellow, colorReset)
 	fmt.Printf("  %s-l, --list%s             List all transactions\n", colorYellow, colorReset)
 	fmt.Printf("  %s-i, --init%s             Generate a default configuration [JSON] in current directory\n", colorYellow, colorReset)
+	fmt.Printf("  %s-U, --ui%s               Start the Web UI server\n", colorYellow, colorReset)
 	fmt.Printf("  %s-h, --help%s             Show this help message\n", colorYellow, colorReset)
 
 	fmt.Printf("\n%sExamples%s\n", colorBold, colorReset)
@@ -73,12 +76,21 @@ func main() {
 	flag.BoolVarP(&opts.Init, "init", "i", false, "Generate a default configuration [JSON] in current directory")
 	flag.BoolVarP(&opts.Help, "help", "h", false, "Show this help message")
 	flag.BoolVarP(&opts.List, "list", "l", false, "List all transactions")
+	flag.BoolVarP(&opts.UI, "ui", "U", false, "Start the Web UI server")
 
 	flag.Usage = func() {
 		printHelp()
 	}
 
 	flag.Parse()
+
+	if opts.UI {
+		if err := server.Start(8080); err != nil {
+			fmt.Printf("%sError starting server: %v%s\n", colorRed, err, colorReset)
+			os.Exit(1)
+		}
+		return
+	}
 
 	if opts.Init {
 		err := config.GenerateDefaultConfig(opts.Target)

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Processing Media Files - Notion-Style Media Sorter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#111111",
+              "background-light": "#FFFFFF",
+              "background-dark": "#111621",
+              "surface": "#F9F9F8",
+              "text": "#222222",
+              "muted": "#8A8F98",
+              "border-color": "#EAEAEA",
+            },
+            fontFamily: {
+              "display": ["Inter", "sans-serif"],
+              "mono": ["JetBrains Mono", "monospace"]
+            },
+            borderRadius: {
+                "sm": "4px",
+                "DEFAULT": "0.125rem", 
+                "lg": "0.25rem", 
+                "xl": "0.5rem", 
+                "full": "0.75rem"
+            },
+          },
+        },
+      }
+    </script>
+<style>
+      body {
+        font-family: 'Inter', sans-serif;
+      }
+      .font-mono {
+        font-family: 'JetBrains Mono', monospace;
+      }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text antialiased min-h-screen flex items-center justify-center">
+<main class="flex flex-col items-center justify-center w-full max-w-2xl px-6 py-12 text-center"><a class="block w-full flex flex-col items-center" href="media_sorter_2.html">
+<h1 class="text-primary text-[24px] font-semibold tracking-[-0.02em] mb-4">Processing Media Files...</h1>
+<p class="font-mono text-[13px] text-muted mb-8">Fetching metadata for <span class="text-primary">The.Matrix.1999.1080p.x264.mkv</span>...</p>
+<div class="w-full max-w-[400px] h-1 bg-border-color rounded-sm overflow-hidden mb-6 relative">
+<div class="h-full bg-primary rounded-sm transition-all duration-300 ease-out" style="width: 42%;"></div>
+</div>
+</a>
+<a class="text-[13px] text-muted hover:text-primary hover:underline transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background-light rounded-sm px-2 py-1" href="index.html">Cancel operation</a></main>
+</body></html>
